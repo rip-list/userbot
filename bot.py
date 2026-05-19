@@ -203,7 +203,7 @@ async def handle_task(event):
         task_text = inline_text
 
     if not task_text:
-        await event.edit("⚠️ Укажи текст задачи или ответь на сообщение.")
+        await event.edit(" Укажи текст задачи или ответь на сообщение.")
         return
 
     now = datetime.now()
@@ -214,7 +214,7 @@ async def handle_task(event):
         await append_task_to_daily(task_block, now)
         await event.edit("Принято")
     except Exception as e:
-        await event.respond(f"❌ Ошибка при сохранении: {e}")
+        await event.respond(f" Ошибка при сохранении: {e}")
 
 
 @client.on(events.NewMessage(outgoing=True, pattern=TASKS_RE))
@@ -255,11 +255,11 @@ async def handle_done(event):
         num = int(num_match.strip())
         content = await asyncio.to_thread(_read_daily_sync, now)
         if not content:
-            await event.edit("❌ Файл задач на сегодня не найден.")
+            await event.edit(" Файл задач на сегодня не найден.")
             return
         tasks = parse_tasks(content)
         if num < 1 or num > len(tasks):
-            await event.edit(f"❌ Задачи №{num} нет. Всего задач: {len(tasks)}.")
+            await event.edit(f" Задачи №{num} нет. Всего задач: {len(tasks)}.")
             return
         task = tasks[num - 1]
         if task["done"]:
@@ -271,25 +271,25 @@ async def handle_done(event):
     else:
         # !готово — реплай на "Принято"
         if not event.is_reply:
-            await event.edit("⚠️ Ответь на 'Принято' или укажи номер: !готово 3")
+            await event.edit(" Ответь на 'Принято' или укажи номер: !готово 3")
             return
         replied = await event.get_reply_message()
         if not replied or replied.raw_text != "Принято":
-            await event.edit("⚠️ Можно отмечать только сообщения 'Принято'.")
+            await event.edit(" Можно отмечать только сообщения 'Принято'.")
             return
         msg_time = replied.date.astimezone().strftime("%H:%M")
         content = await asyncio.to_thread(_read_daily_sync, now)
         if not content:
-            await event.edit("❌ Файл задач на сегодня не найден.")
+            await event.edit(" Файл задач на сегодня не найден.")
             return
         tasks = parse_tasks(content)
         task = next((t for t in tasks if msg_time in content.split("\n---\n")[t["block_idx"]] and not t["done"]), None)
         if not task:
-            await event.edit("❌ Задача не найдена или уже выполнена.")
+            await event.edit(" Задача не найдена или уже выполнена.")
             return
         updated = mark_block_done(content, task["block_idx"])
         await asyncio.to_thread(_write_daily_sync, updated, now)
-        await event.edit("✅ Выполнено")
+        await event.edit(" Выполнено")
 
 
 @client.on(events.NewMessage(outgoing=True, pattern=MOVE_RE))
