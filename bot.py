@@ -74,7 +74,7 @@ def daily_header(now: datetime) -> str:
 
 
 async def get_sender_name(event) -> str:
-    """Имя отправителя задачи (либо из реплая, либо собеседник в ЛС)."""
+   
     # Если команда — реплай на чьё-то сообщение в группе
     if event.is_reply:
         replied = await event.get_reply_message()
